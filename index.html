@@ -1,28 +1,846 @@
 <!doctype html>
 <html lang="th">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex">
-  <title>VOC users C2</title>
-  <style>
-    body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
-           background: #f6f3f8; font-family: "Sarabun", "Leelawadee UI", sans-serif; color: #2d1b33; }
-    main { background: #fff; padding: 40px 32px; margin: 16px; border-radius: 16px; text-align: center;
-           max-width: 420px; box-shadow: 0 8px 30px rgba(80, 20, 90, .12); }
-    h1 { margin: 0 0 8px; font-size: 26px; }
-    p { margin: 0 0 24px; line-height: 1.6; }
-    .btn { display: inline-block; padding: 14px 28px; border-radius: 10px; background: #74095e;
-           color: #fff; text-decoration: none; font-weight: 700; font-size: 17px; }
-    .btn:hover, .btn:focus-visible { background: #520642; outline: 3px solid #e9b200; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>ผลส.กบล.(ก2)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --primary:#2563eb; --primary-hover:#1d4ed8; --primary-light:#eff6ff;
+  --bg:#f8fafc; --surface:#fff; --border:#e2e8f0; --text:#0f172a; --muted:#64748b;
+  --success:#16a34a; --warning:#f59e0b; --info:#0284c7;
+  --radius:16px; --shadow:0 1px 2px rgba(15,23,42,.05),0 8px 24px rgba(15,23,42,.06);
+}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:var(--bg);color:var(--text);
+  font-family:"Sarabun","Noto Sans Thai",sans-serif;line-height:1.6}
+.wrap{width:100%;max-width:1040px;margin:0 auto;padding:0 16px}
+header{background:var(--surface);border-bottom:1px solid var(--border)}
+header .wrap{display:flex;align-items:center;gap:12px;padding-top:14px;padding-bottom:14px}
+.mark{flex:none;width:42px;height:42px;border-radius:12px;background:var(--primary);color:#fff;
+  display:grid;place-items:center;font-weight:700}
+header strong{display:block;line-height:1.3}
+header span{display:block;color:var(--muted);font-size:14px;line-height:1.4}
+main.wrap{flex:1;padding-top:32px;padding-bottom:48px}
+h1{margin:0;font-size:clamp(24px,5vw,34px);line-height:1.3}
+.lead{margin:6px 0 28px;color:var(--muted)}
+.grid{display:grid;gap:20px;grid-template-columns:1fr}
+@media(min-width:760px){.grid{grid-template-columns:1fr 1fr}}
+.card{--accent:var(--primary);background:var(--surface);border:1px solid var(--border);border-top:4px solid var(--accent);
+  border-radius:var(--radius);box-shadow:var(--shadow);padding:22px}
+.card:nth-child(2){--accent:var(--info)}
+.card:nth-child(3){--accent:var(--success)}
+.card:nth-child(4){--accent:var(--warning)}
+.card.wide{--accent:var(--primary-hover);grid-column:1/-1}
+.card.wide .card-head{margin-bottom:12px}
+.card-head{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.icon{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:var(--accent);
+  background:var(--bg);border:1px solid var(--border)}
+.icon svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+h2{margin:0;font-size:18px;line-height:1.4}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.link{width:100%;display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 14px;text-align:left;
+  font:inherit;font-weight:600;color:var(--text);background:var(--surface);border:1px solid var(--border);
+  border-radius:12px;cursor:pointer;transition:background .15s,border-color .15s,transform .15s}
+.link:hover{background:var(--primary-light);border-color:var(--primary);transform:translateY(-1px)}
+.link:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
+.num{flex:none;width:28px;height:28px;border-radius:8px;background:var(--primary-light);color:var(--primary-hover);
+  display:grid;place-items:center;font-size:14px}
+.name{flex:1;min-width:0}
+.badge{display:block;font-size:12px;font-weight:500;color:var(--muted)}
+.badge.ready{color:#15803d}
+.arrow{color:var(--primary);font-size:20px}
+footer{border-top:1px solid var(--border);color:var(--muted);font-size:14px;padding:16px 0;text-align:center}
+.toast{position:fixed;left:16px;right:16px;bottom:20px;margin:auto;max-width:360px;padding:12px 16px;border-radius:12px;
+  background:var(--text);color:#fff;text-align:center;opacity:0;visibility:hidden;transform:translateY(8px);transition:.2s}
+.toast.show{opacity:1;visibility:visible;transform:none}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.card:nth-child(4n+1){--accent:var(--primary)}
+.card:nth-child(4n+2){--accent:var(--info)}
+.card:nth-child(4n+3){--accent:var(--success)}
+.card:nth-child(4n){--accent:var(--warning)}
+.card.wide{--accent:var(--primary-hover)}
+header .who{flex:1;min-width:0}
+.btn{font:inherit;font-size:14px;font-weight:600;min-height:40px;padding:6px 14px;border-radius:10px;cursor:pointer;
+  border:1px solid var(--border);background:var(--surface);color:var(--text)}
+.btn:hover{border-color:var(--primary)}
+.btn.primary{background:var(--primary);border-color:var(--primary);color:#fff}
+.btn.primary:hover{background:var(--primary-hover)}
+.btn.danger{color:#b91c1c}
+.btn:focus-visible,input:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
+[hidden]{display:none!important}
+.adminbar{background:var(--primary-light);border:1px solid var(--primary);border-radius:12px;padding:12px 14px;
+  margin-bottom:20px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.adminbar p{margin:0;flex:1 1 220px;font-size:14px}
+.card-head h2{flex:1;min-width:0;overflow-wrap:anywhere}
+.name{overflow-wrap:anywhere}
+.tools{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;margin-top:6px}
+.tools .btn{font-size:13px;min-height:36px;padding:4px 10px}
+.add{width:100%;margin-top:12px;border-style:dashed}
+dialog{width:calc(100% - 32px);max-width:420px;border:0;border-radius:var(--radius);padding:22px;box-shadow:0 20px 60px rgba(15,23,42,.3)}
+dialog::backdrop{background:rgba(15,23,42,.45)}
+dialog h2{margin-bottom:14px}
+label{display:block;font-weight:600;font-size:14px;margin-bottom:12px}
+input{display:block;width:100%;margin-top:4px;font:inherit;padding:10px 12px;border:1px solid var(--border);border-radius:10px}
+.error{color:#b91c1c;font-size:14px;margin:0 0 10px;min-height:1em}
+.actions{display:flex;justify-content:flex-end;gap:8px}
+.toast{z-index:5}
+.wrap{max-width:1200px}
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:20px;align-items:start}
+#side{position:sticky;top:16px;z-index:2;background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:10px;max-height:calc(100vh - 32px);overflow:auto}
+#side ul{gap:4px}
+.nav{width:100%;font:inherit;font-size:14px;text-align:left;padding:9px 12px;border:0;border-radius:10px;
+  background:transparent;color:var(--text);cursor:pointer}
+.nav:hover{background:var(--primary-light)}
+.nav:focus-visible{outline:3px solid var(--primary);outline-offset:-3px}
+.nav[aria-current="true"]{background:var(--primary);color:#fff;font-weight:600}
+#track{position:relative;min-width:0}
+.grid .card{scroll-margin-top:80px}
+.snap{position:absolute;left:0;width:1px;height:1px;scroll-snap-align:start}
+html.snapping{scroll-snap-type:y proximity}
+html.snapping header{scroll-snap-align:start}
+html.snapping main.wrap>h1,html.snapping .lead{display:none}
+html.snapping main.wrap{padding-top:12px}
+#pic{display:flex;justify-content:center;align-items:flex-end;gap:10px;width:var(--pw,auto);margin:0 auto 20px}
+.person{flex:1 1 0;min-width:0;max-width:240px;display:flex;flex-direction:column;justify-content:flex-end;margin:0;text-align:center}
+.photo{height:230px;border-radius:999px 999px 20px 20px;overflow:hidden;background:var(--primary-light);
+  border:3px solid var(--surface);box-shadow:var(--shadow);display:grid;place-items:end center}
+.photo img{width:100%;height:100%;object-fit:cover;object-position:top}
+.photo svg{width:88%;height:88%;fill:#93b4f5}
+figcaption{margin-top:8px;line-height:1.35;overflow-wrap:anywhere}
+figcaption small,figcaption span,figcaption a{display:block;color:var(--muted);font-size:13px}
+figcaption a{color:var(--primary-hover);font-weight:600}
+figcaption strong{display:block;font-size:16px}
+.people{margin-bottom:20px;border-top-color:var(--primary)}
+.people li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-bottom:1px solid var(--border);padding-bottom:8px}
+.people li span{flex:1 1 220px;overflow-wrap:anywhere}
+.people .tools{margin-top:0}
+.piclist{margin:0 0 10px;font-size:14px;color:var(--muted)}
+fieldset{border:1px solid var(--border);border-radius:10px;margin:0 0 12px;padding:8px 12px;max-height:45vh;overflow:auto}
+legend{font-weight:600;font-size:14px}
+fieldset label{font-weight:400;margin:6px 0}
+dialog{max-height:calc(100vh - 32px);overflow:auto}
+input[type=checkbox]{display:inline;width:auto;margin-right:8px}
+.carousel #stage{position:sticky;top:0;height:100vh;height:100svh;overflow:clip}
+.carousel .grid{display:block;position:static}
+.carousel #pic{position:absolute;left:50%;top:12px;transform:translateX(-50%);width:var(--pw);margin:0;
+  height:calc(var(--front) - 20px)}
+.carousel .person{height:100%}
+.carousel .photo{flex:0 1 340px;height:auto;min-height:0}
+.carousel figcaption{flex:none;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:6px 6px}
+.carousel #pic[data-count="2"] .photo,.carousel #pic[data-count="3"] .photo{flex-basis:220px}
+#pic[data-count="3"] figcaption strong{font-size:14px}
+#pic[data-count="3"] figcaption :is(span,a,small){font-size:12px}
+.carousel .card{position:absolute;left:50%;top:0;width:var(--cw);max-height:calc(100% - var(--front) - 10px);
+  overflow:auto;padding:14px;transform-origin:top center;will-change:transform,opacity}
+.carousel .card .card-head{margin-bottom:8px}
+.carousel .card .icon{width:36px;height:36px}
+.carousel .card ul{gap:6px}
+.carousel .card .link{min-height:44px;padding:4px 10px;line-height:1.35}
+.carousel .card:not(.current){cursor:pointer}
+.carousel .card.current{box-shadow:0 24px 60px rgba(37,99,235,.28)}
+@media(max-width:899px){
+  .layout{display:block}
+  #side{top:0;max-height:none;padding:6px;margin-bottom:8px}
+  #side ul{display:flex;overflow-x:auto}
+  #side li{flex:none}
+  .nav{white-space:nowrap}
+  .carousel #side{margin-bottom:0}
+  .carousel #stage{top:var(--nav-h);height:calc(100vh - var(--nav-h));height:calc(100svh - var(--nav-h))}
+}
+.thumb{flex:none;width:44px;height:44px;border-radius:50%;object-fit:cover;object-position:top}
+label .thumb{display:block;width:88px;height:88px;margin-top:8px}
+</style>
 </head>
 <body>
-  <main>
-    <h1>VOC users C2</h1>
-    <p>ขออนุมัติเปลี่ยนแปลงผู้ปฏิบัติงานด้านข้อร้องเรียน</p>
-    <a class="btn" target="_blank" rel="noopener"
-       href="https://script.google.com/macros/s/AKfycbxtSOOySigOSxgWVzH3aXmUKpR4n6_Fm4MDpBVgHOlCQ8zwyk_WKxhFFyvDZ4N27FWN/exec">เปิดระบบ</a>
-  </main>
+<header>
+  <div class="wrap">
+    <div class="mark" aria-hidden="true">ก2</div>
+    <div class="who"><strong>ผลส.กบล.(ก2)</strong><span>การไฟฟ้าส่วนภูมิภาค เขต 2 ภาคกลาง</span></div>
+    <button type="button" class="btn" id="auth">เข้าสู่ระบบ</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <h1>ศูนย์รวมระบบงาน</h1>
+  <p class="lead">เลือกระบบที่ต้องการใช้งานตามกลุ่มงาน</p>
+
+  <div class="adminbar" id="adminbar" hidden>
+    <p id="state"></p>
+    <button type="button" class="btn" id="preview">ดูตัวอย่าง</button>
+    <button type="button" class="btn" id="addCard">+ เพิ่ม Card</button>
+    <button type="button" class="btn primary" id="export">ดาวน์โหลด data.js</button>
+    <button type="button" class="btn danger" id="discard">ยกเลิกการแก้ไข</button>
+  </div>
+  <section class="card people" id="people" hidden aria-label="รายชื่อ PIC"></section>
+  <div class="layout" id="layout">
+    <nav id="side" aria-label="รายชื่อ Card"><ul id="menu"></ul></nav>
+    <div id="track"><div id="stage">
+      <div id="pic" aria-live="polite"></div>
+      <div class="grid" id="groups"></div>
+    </div></div>
+  </div>
+</main>
+
+<footer><div class="wrap">ผลส.กบล.(ก2)</div></footer>
+<div class="toast" role="status" aria-live="polite"></div>
+<dialog id="dlg" aria-labelledby="dlgTitle">
+  <form id="dlgForm" novalidate>
+    <h2 id="dlgTitle"></h2>
+    <div id="dlgFields"></div>
+    <p class="error" id="dlgError" role="alert"></p>
+    <div class="actions">
+      <button type="button" class="btn" id="dlgCancel">ยกเลิก</button>
+      <button type="submit" class="btn primary" id="dlgOk">บันทึก</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="data.js"></script>
+<script>
+// หมายเหตุ: การ login นี้ทำงานในเบราว์เซอร์เท่านั้น ใช้ซ่อนปุ่มแก้ไข ไม่ใช่ระบบรักษาความปลอดภัย
+const ADMIN = { user: 'admin', pass: '1234' };
+const DRAFT_KEY = 'pls-portal-draft';
+const AUTH_KEY = 'pls-portal-admin';
+
+// ใช้เมื่อยังไม่มีไฟล์ data.js
+const DEFAULTS = [
+  { title: 'งาน VOC', icon: 'voc', items: [
+    { name: 'ตรวจสอบและเปลี่ยน VOC user', url: '' },
+    { name: 'VOC SLA tracker',            url: '' }
+  ]},
+  { title: 'งาน KAMT', icon: 'star', items: [
+    { name: 'ระบบสร้างนามบัตร', url: '' }
+  ]},
+  { title: 'งาน Sale and Marketing', icon: 'trend', items: [
+    { name: 'รายชื่อทีม Sale', url: '' },
+    { name: 'LEAD',            url: '' }
+  ]},
+  { title: 'งานแผนปฏิบัติ', icon: 'plan', items: [
+    { name: 'แผนปฏิบัติประจำปี', url: '' },
+    { name: 'GECC',              url: '' },
+    { name: 'LESS',              url: '' }
+  ]},
+  { title: 'คู่มือปฏิบัติงาน', icon: 'book', wide: true, items: [
+    { name: 'รวม Work manual', url: '' }
+  ]}
+];
+
+const ICONS = {
+  voc:    '<path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/><path d="M9 12l2 2 4-4"/>',
+  star:   '<path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6-4.5-4.2 6.1-.8z"/>',
+  trend:  '<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
+  plan:   '<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4M16 3v4M4 10h16M9 15l2 2 4-4"/>',
+  book:   '<path d="M12 6c-2-1.5-5-2-8-1v14c3-1 6-.5 8 1 2-1.5 5-2 8-1V5c-3-1-6-.5-8 1zM12 6v14"/>',
+  folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'
+};
+
+const $ = (id) => document.getElementById(id);
+const toast = document.querySelector('.toast');
+let timer;
+
+function showToast(message) {
+  toast.textContent = message;
+  toast.classList.add('show');
+  clearTimeout(timer);
+  timer = setTimeout(() => toast.classList.remove('show'), 2500);
+}
+
+// localStorage อาจถูกปิดในบางเบราว์เซอร์
+const store = {
+  get(area, key) { try { return window[area].getItem(key); } catch (e) { return null; } },
+  set(area, key, value) { try { window[area].setItem(key, value); return true; } catch (e) { return false; } },
+  remove(area, key) { try { window[area].removeItem(key); } catch (e) { /* ไม่มีข้อมูลให้ลบ */ } }
+};
+
+const isReady = (url) => /^https:\/\/\S+$/.test((url || '').trim());
+const isValid = (groups) => Array.isArray(groups) && groups.every((g) =>
+  g && typeof g.title === 'string' && Array.isArray(g.items) &&
+  g.items.every((i) => i && typeof i.name === 'string'));
+const copy = (data) => JSON.parse(JSON.stringify(data));
+const MAX_PICS = 3;
+const PERSON_KEYS = ['id', 'first', 'last', 'unit', 'code', 'phone', 'photo'];
+const makePerson = (data) => PERSON_KEYS.reduce((p, k) => {
+  p[k] = String((data && data[k]) || '');
+  return p;
+}, {});
+
+// รองรับ data.js รุ่นเก่า: รายการ Card อย่างเดียว หรือรุ่นที่เก็บคนไว้ในแต่ละ Card
+function normalize(data) {
+  const source = Array.isArray(data) ? data : data && data.groups;
+  if (!isValid(source)) return null;
+  const groups = copy(source);
+  const people = (Array.isArray(data.people) ? data.people : [])
+    .filter((p) => p && typeof p.id === 'string').map(makePerson);
+  let main = typeof data.main === 'string' ? data.main : '';
+  const convert = (old, id) => {
+    if (!old || !(old.name || old.photo)) return '';
+    people.push(makePerson({ id, first: old.name, unit: old.position, photo: old.photo }));
+    return id;
+  };
+  main = convert(data.person, 'old-main') || main;
+  groups.forEach((g, i) => {
+    const old = convert(g.person, 'old-' + i);
+    delete g.person;
+    const ids = old ? [old] : Array.isArray(g.pics) ? g.pics : [];
+    g.pics = ids.filter((id) => people.some((p) => p.id === id)).slice(0, MAX_PICS);
+  });
+  if (!people.some((p) => p.id === main)) main = '';
+  return { people, main, groups };
+}
+const published = normalize(window.SITE_DATA) || normalize(DEFAULTS);
+const current_ = () => draft || published;
+let admin = store.get('sessionStorage', AUTH_KEY) === '1';
+let preview = false;                       // admin ดูหน้าจริงพร้อมฉบับร่าง
+const editing = () => admin && !preview;
+let draft = loadDraft();
+
+function loadDraft() {
+  try {
+    const data = normalize(JSON.parse(store.get('localStorage', DRAFT_KEY)));
+    if (data && JSON.stringify(data) !== JSON.stringify(published)) return data;
+  } catch (e) { /* ฉบับร่างเสีย ให้ใช้ข้อมูลที่เผยแพร่ */ }
+  store.remove('localStorage', DRAFT_KEY);
+  return null;
+}
+
+const change = (mutate) => changeAll((data) => mutate(data.groups));
+
+function changeAll(mutate) {
+  const next = copy(current_());
+  mutate(next);
+  draft = next;
+  if (!store.set('localStorage', DRAFT_KEY, JSON.stringify(next))) {
+    showToast('บันทึกฉบับร่างไม่ได้ ให้ดาวน์โหลด data.js ก่อนปิดหน้า');
+  }
+  render();
+}
+
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text) node.textContent = text;
+  return node;
+}
+
+function button(className, text, onClick, label) {
+  const node = el('button', className, text);
+  node.type = 'button';
+  if (label) node.setAttribute('aria-label', label);
+  node.addEventListener('click', onClick);
+  return node;
+}
+
+/* ---------- หน้าต่างกรอกข้อมูล ---------- */
+let submitHandler = null;
+
+function openForm(title, fields, okText, onSubmit) {
+  $('dlgTitle').textContent = title;
+  $('dlgOk').textContent = okText;
+  $('dlgError').textContent = '';
+  $('dlgFields').textContent = '';
+  fields.forEach((f) => {
+    if (f.type === 'choices') {
+      $('dlgFields').append(choiceList(f));
+      return;
+    }
+    const label = el('label', '', f.label);
+    const input = el('input');
+    input.name = f.name;
+    input.type = f.type || 'text';
+    if (input.type === 'file') {
+      input.accept = 'image/png,image/jpeg,image/webp';
+      input.addEventListener('change', () => readPhoto(input));
+      label.append(input);
+    } else if (input.type === 'checkbox') {
+      label.textContent = '';
+      label.append(input, f.label);
+    } else {
+      input.value = f.value || '';
+      input.autocomplete = f.autocomplete || 'off';
+      if (f.placeholder) input.placeholder = f.placeholder;
+      label.append(input);
+    }
+    $('dlgFields').append(label);
+  });
+  submitHandler = onSubmit;
+  $('dlg').showModal();
+}
+
+$('dlgForm').addEventListener('submit', (event) => {
+  event.preventDefault();
+  const values = {};
+  new FormData(event.target).forEach((v, k) => { if (typeof v === 'string') values[k] = v.trim(); });
+  event.target.querySelectorAll('fieldset[data-name]').forEach((set) => {
+    values[set.dataset.name] = Array.from(set.querySelectorAll('input:checked'), (c) => c.value);
+  });
+  event.target.querySelectorAll('input[type=file]').forEach((f) => { values[f.name] = f.dataset.result || ''; });
+  const error = submitHandler(values);
+  if (error) $('dlgError').textContent = error;
+  else $('dlg').close();
+});
+$('dlgCancel').addEventListener('click', () => $('dlg').close());
+
+/* ---------- ผู้รับผิดชอบ ---------- */
+function showPreview(input, src) {
+  const label = input.parentElement;
+  label.querySelectorAll('img').forEach((n) => n.remove());
+  if (src) label.append(thumbnail(src, 'ตัวอย่างรูป'));
+}
+// ย่อรูปก่อนเก็บ เพื่อไม่ให้ data.js ใหญ่เกินไป
+function readPhoto(input) {
+  const file = input.files[0];
+  delete input.dataset.result;
+  showPreview(input, '');
+  if (!file) return;
+  $('dlgOk').disabled = true;
+  const image = new Image();
+  const url = URL.createObjectURL(file);
+  const done = () => { URL.revokeObjectURL(url); $('dlgOk').disabled = false; };
+  image.onload = () => {
+    const scale = Math.min(1, 360 / Math.max(image.width, image.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(image.width * scale);
+    canvas.height = Math.round(image.height * scale);
+    canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
+    // WebP เล็กและคงพื้นหลังโปร่งใสไว้
+    input.dataset.result = canvas.toDataURL('image/webp', 0.85);
+    showPreview(input, input.dataset.result);
+    done();
+  };
+  image.onerror = () => { $('dlgError').textContent = 'เปิดไฟล์รูปนี้ไม่ได้'; input.value = ''; done(); };
+  image.src = url;
+}
+
+const SILHOUETTE = '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="32" r="22"/><path d="M8 100c0-26 19-42 42-42s42 16 42 42z"/></svg>';
+let drawnPerson = '';
+
+const fullName = (p) => (p.first + ' ' + p.last).trim();
+function thumbnail(src, alt) {
+  const img = el('img', 'thumb');
+  img.src = src;
+  img.alt = alt;
+  return img;
+}
+const siteNow = () => (admin && draft ? draft : published);
+const findPeople = (site, ids) => ids.map((id) => site.people.find((p) => p.id === id)).filter(Boolean);
+
+function personNode(person) {
+  const figure = el('figure', 'person');
+  const photo = el('div', 'photo');
+  if (person && /^(data:image\/(png|jpeg|webp);base64,|https:\/\/)/.test(person.photo)) {
+    const img = el('img');
+    img.src = person.photo;
+    img.alt = fullName(person);
+    photo.append(img);
+  } else {
+    photo.innerHTML = SILHOUETTE;
+  }
+  const caption = el('figcaption');
+  caption.append(el('small', '', 'ผู้รับผิดชอบ'), el('strong', '', person ? fullName(person) : 'ยังไม่ได้กำหนด'));
+  if (person) {
+    if (person.unit) caption.append(el('span', '', person.unit));
+    if (editing() && person.code) caption.append(el('span', '', 'รหัส ' + person.code));
+    if (person.phone) {
+      const call = el('a', '', 'โทร ' + person.phone);
+      call.href = 'tel:' + person.phone.replace(/[^0-9+]/g, '');
+      caption.append(call);
+    }
+  }
+  figure.append(photo, caption);
+  return figure;
+}
+
+// กลางจอ: PIC ของ Card ด้านหน้า ถ้า Card ไม่มี ให้แสดงคนหลัก
+function showPerson(index) {
+  const site = siteNow();
+  const group = spinning ? site.groups[index] : null;
+  let people = group ? findPeople(site, group.pics) : [];
+  if (!people.length) people = findPeople(site, [site.main]);
+  const key = JSON.stringify([spinning, preview, people]);
+  if (key === drawnPerson) return;
+  drawnPerson = key;
+  const box = $('pic');
+  box.textContent = '';
+  box.hidden = !spinning;
+  if (!spinning) return;
+  box.dataset.count = String(Math.max(1, people.length));
+  (people.length ? people : [null]).forEach((p) => box.append(personNode(p)));
+  sizePerson();
+}
+
+function sizePerson() {
+  if (!spinning) return;
+  const count = Number($('pic').dataset.count || 1);
+  const width = $('stage').offsetWidth;
+  const narrow = width < 600;
+  const one = Math.min(240, width * (narrow ? 0.5 : 0.28));
+  const many = Math.min(count * 150, width * (narrow ? 0.96 : 0.44));
+  $('pic').style.setProperty('--pw', (count > 1 ? many : one) + 'px');
+  // ใบด้านหลังลอดหลังรูปคน ใบหน้าสุดอยู่เหนือรูปเสมอ
+  $('pic').style.zIndex = narrow || count > 1 ? '170' : '100';
+}
+
+function editPerson(id) {
+  const old = makePerson(current_().people.find((p) => p.id === id));
+  openForm(id ? 'แก้ข้อมูล PIC' : 'เพิ่ม PIC', [
+    { name: 'first', label: 'ชื่อ *', value: old.first },
+    { name: 'last', label: 'นามสกุล *', value: old.last },
+    { name: 'unit', label: 'สังกัด', value: old.unit },
+    { name: 'code', label: 'รหัสพนักงาน', value: old.code },
+    { name: 'phone', label: 'เบอร์ติดต่อ', value: old.phone, type: 'tel' },
+    { name: 'photo', label: 'รูปถ่าย (ไม่บังคับ)', type: 'file' },
+    { name: 'remove', label: 'ลบรูปเดิม', type: 'checkbox' }
+  ], 'บันทึก', (v) => {
+    if (!v.first || !v.last) return 'กรุณากรอกชื่อและนามสกุล';
+    if (v.phone && !/^[0-9+\- ,()]+$/.test(v.phone)) return 'เบอร์ติดต่อใช้ได้เฉพาะตัวเลขและเครื่องหมาย + - ( )';
+    if (v.code && current_().people.some((p) => p.id !== id && p.code === v.code)) return 'รหัสพนักงานนี้มีอยู่แล้ว';
+    const person = makePerson({
+      id: id || 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      first: v.first, last: v.last, unit: v.unit, code: v.code, phone: v.phone,
+      photo: v.photo || (v.remove ? '' : old.photo)
+    });
+    changeAll((d) => {
+      if (id) d.people[d.people.findIndex((p) => p.id === id)] = person;
+      else d.people.push(person);
+    });
+  });
+  if (old.photo) showPreview($('dlgFields').querySelector('input[type=file]'), old.photo);
+}
+
+function removePerson(person) {
+  if (!confirm('ลบ ' + fullName(person) + ' ออกจากรายชื่อและทุก Card ?')) return;
+  changeAll((d) => {
+    d.people = d.people.filter((p) => p.id !== person.id);
+    d.groups.forEach((g) => { g.pics = g.pics.filter((x) => x !== person.id); });
+    if (d.main === person.id) d.main = '';
+  });
+}
+
+function choiceList(field) {
+  const set = el('fieldset');
+  set.dataset.name = field.name;
+  set.append(el('legend', '', field.label));
+  field.options.forEach((option) => {
+    const label = el('label');
+    const box = el('input');
+    box.type = 'checkbox';
+    box.value = option.value;
+    box.checked = field.selected.includes(option.value);
+    label.append(box, option.label);
+    set.append(label);
+  });
+  const limit = () => {
+    const full = set.querySelectorAll('input:checked').length >= field.max;
+    set.querySelectorAll('input').forEach((c) => { c.disabled = full && !c.checked; });
+  };
+  set.addEventListener('change', limit);
+  limit();
+  return set;
+}
+
+function choosePics(cardIndex) {
+  const data = current_();
+  const group = data.groups[cardIndex];
+  if (!data.people.length) { showToast('ยังไม่มีรายชื่อ ให้กด "+ เพิ่ม PIC" ก่อน'); return; }
+  openForm('PIC ของ ' + group.title, [{
+    name: 'pics', type: 'choices', max: MAX_PICS, selected: group.pics,
+    label: 'เลือกได้ไม่เกิน ' + MAX_PICS + ' คน',
+    options: data.people.map((p) => ({ value: p.id, label: fullName(p) + (p.unit ? ' (' + p.unit + ')' : '') }))
+  }], 'บันทึก', (v) => {
+    if (v.pics.length > MAX_PICS) return 'เลือกได้ไม่เกิน ' + MAX_PICS + ' คน';
+    change((groups) => { groups[cardIndex].pics = v.pics; });
+  });
+}
+
+function renderPeople() {
+  const panel = $('people');
+  panel.hidden = !editing();
+  panel.textContent = '';
+  if (!editing()) return;
+  const site = siteNow();
+  const list = el('ul');
+  site.people.forEach((p) => {
+    const row = el('li');
+    if (p.photo) row.append(thumbnail(p.photo, 'รูปของ ' + fullName(p)));
+    row.append(el('span', '', [fullName(p), p.unit, p.code && 'รหัส ' + p.code, p.phone && 'โทร ' + p.phone]
+      .filter(Boolean).join(' · ')));
+    const tools = el('div', 'tools');
+    const isMain = site.main === p.id;
+    tools.append(
+      button(isMain ? 'btn primary' : 'btn', isMain ? 'คนหลัก ✓' : 'ตั้งเป็นคนหลัก',
+        () => changeAll((d) => { d.main = isMain ? '' : p.id; })),
+      button('btn', 'แก้ไข', () => editPerson(p.id), 'แก้ไข ' + fullName(p)),
+      button('btn danger', 'ลบ', () => removePerson(p), 'ลบ ' + fullName(p)));
+    row.append(tools);
+    list.append(row);
+  });
+  panel.append(el('h2', '', 'รายชื่อ PIC (' + site.people.length + ' คน)'), list,
+    button('btn add', '+ เพิ่ม PIC', () => editPerson('')));
+}
+
+/* ---------- Card และรายการ ---------- */
+function editCard(index) {
+  const current = index === null ? '' : current_().groups[index].title;
+  openForm(index === null ? 'เพิ่ม Card' : 'แก้ชื่อ Card',
+    [{ name: 'title', label: 'ชื่อ Card *', value: current }], 'บันทึก', (v) => {
+      if (!v.title) return 'กรุณากรอกชื่อ Card';
+      change((data) => {
+        if (index === null) data.push({ title: v.title, icon: 'folder', items: [], pics: [] });
+        else data[index].title = v.title;
+      });
+    });
+}
+
+function editItem(cardIndex, itemIndex) {
+  const item = itemIndex === null ? { name: '', url: '' } : current_().groups[cardIndex].items[itemIndex];
+  openForm(itemIndex === null ? 'เพิ่มรายการ' : 'แก้รายการและลิงก์', [
+    { name: 'name', label: 'ชื่อรายการ *', value: item.name },
+    { name: 'url', label: 'ลิงก์ (เว้นว่างได้)', value: item.url, placeholder: 'https://' }
+  ], 'บันทึก', (v) => {
+    if (!v.name) return 'กรุณากรอกชื่อรายการ';
+    if (v.url && !isReady(v.url)) return 'ลิงก์ต้องขึ้นต้นด้วย https:// และไม่มีช่องว่าง';
+    change((data) => {
+      const items = data[cardIndex].items;
+      if (itemIndex === null) items.push({ name: v.name, url: v.url });
+      else items[itemIndex] = { name: v.name, url: v.url };
+    });
+  });
+}
+
+function itemRow(item, cardIndex, itemIndex, numbered) {
+  const ready = isReady(item.url);
+  const link = button('link', '', () => {
+    if (ready) window.open(item.url.trim(), '_blank', 'noopener');
+    else showToast(item.name + ' ยังไม่ได้เชื่อมลิงก์');
+  });
+  const name = el('span', 'name', item.name);
+  name.append(el('span', ready ? 'badge ready' : 'badge', ready ? 'พร้อมใช้งาน' : 'รอเชื่อมลิงก์'));
+  const arrow = el('span', 'arrow', '›');
+  arrow.setAttribute('aria-hidden', 'true');
+  if (numbered) link.append(el('span', 'num', String(itemIndex + 1)));
+  link.append(name, arrow);
+
+  const row = el('li');
+  row.append(link);
+  if (editing()) {
+    const tools = el('div', 'tools');
+    tools.append(
+      button('btn', 'แก้ไข / แนบลิงก์', () => editItem(cardIndex, itemIndex), 'แก้ไข ' + item.name),
+      button('btn danger', 'ลบ', () => {
+        if (confirm('ลบรายการ "' + item.name + '" ?')) change((d) => d[cardIndex].items.splice(itemIndex, 1));
+      }, 'ลบ ' + item.name));
+    row.append(tools);
+  }
+  return row;
+}
+
+function cardNode(group, cardIndex) {
+  const card = el('section', group.wide ? 'card wide' : 'card');
+  const head = el('div', 'card-head');
+  const icon = el('div', 'icon');
+  icon.setAttribute('aria-hidden', 'true');
+  icon.innerHTML = '<svg viewBox="0 0 24 24">' + (ICONS[group.icon] || ICONS.folder) + '</svg>';
+  head.append(icon, el('h2', '', group.title));
+  const list = el('ul');
+  group.items.forEach((item, i) => list.append(itemRow(item, cardIndex, i, !group.wide)));
+  card.append(head, list);
+  if (editing()) {
+    const names = findPeople(siteNow(), group.pics).map(fullName).join(', ');
+    head.after(el('p', 'piclist', 'PIC: ' + (names || 'ยังไม่ได้เลือก')));
+  }
+  if (editing()) {
+    const tools = el('div', 'tools');
+    tools.append(
+      button('btn', 'เลือก PIC (' + group.pics.length + '/' + MAX_PICS + ')', () => choosePics(cardIndex), 'เลือก PIC ของ ' + group.title),
+      button('btn', 'แก้ชื่อ Card', () => editCard(cardIndex), 'แก้ชื่อ ' + group.title),
+      button('btn danger', 'ลบ Card', () => {
+        if (confirm('ลบ Card "' + group.title + '" และรายการทั้งหมดใน Card ?')) change((d) => d.splice(cardIndex, 1));
+      }, 'ลบ Card ' + group.title));
+    card.append(button('btn add', '+ เพิ่มรายการ', () => editItem(cardIndex, null), 'เพิ่มรายการใน ' + group.title), tools);
+  }
+  return card;
+}
+
+function render() {
+  const site = admin && draft ? draft : published;
+  const data = site.groups;
+  $('groups').textContent = '';
+  $('menu').textContent = '';
+  data.forEach((group, i) => {
+    const card = cardNode(group, i);
+    // การ์ดด้านข้าง: คลิกครั้งแรกให้หมุนมาตรงกลางก่อน
+    card.addEventListener('click', (e) => {
+      if (spinning && i !== current) { e.preventDefault(); e.stopPropagation(); goTo(i); }
+    }, true);
+    card.addEventListener('focusin', () => { if (spinning && i !== current) goTo(i); });
+    $('groups').append(card);
+    const li = el('li');
+    li.append(button('nav', group.title, () => goTo(i)));
+    $('menu').append(li);
+  });
+  $('adminbar').hidden = !admin;
+  $('auth').textContent = admin ? 'ออกจากระบบ' : 'เข้าสู่ระบบ';
+  $('discard').hidden = !draft || preview;
+  $('addCard').hidden = preview;
+  $('preview').textContent = preview ? 'กลับไปแก้ไข' : 'ดูตัวอย่าง';
+  $('state').textContent = draft
+    ? 'มีการแก้ไขที่ยังเห็นเฉพาะเครื่องนี้ ดาวน์โหลด data.js แล้วอัปขึ้น GitHub เพื่อให้ทุกคนเห็น'
+    : 'โหมดผู้ดูแล';
+  setupView();
+}
+
+/* ---------- การ์ดหมุนตามการเลื่อนจอ ---------- */
+let spinning = false;
+let current = 0;
+let shown = null;
+let step = 1;
+let navHeight = 0;
+let frame = 0;
+
+const cards = () => $('groups').children;
+
+function highlight(index) {
+  current = index;
+  Array.from($('menu').querySelectorAll('.nav')).forEach((b, i) => {
+    b.setAttribute('aria-current', i === index ? 'true' : 'false');
+    if (i === index && window.innerWidth < 900) {
+      const list = $('menu');
+      list.scrollLeft += b.getBoundingClientRect().left - list.getBoundingClientRect().left
+        - (list.clientWidth - b.offsetWidth) / 2;
+    }
+  });
+  Array.from(cards()).forEach((c, i) => c.classList.toggle('current', spinning && i === index));
+  showPerson(index);
+}
+
+// โหมดแก้ไขเป็นตารางปกติ ส่วนผู้ใช้ทั่วไปและโหมดดูตัวอย่างจะหมุน
+function setupView() {
+  spinning = !editing() && cards().length > 1;
+  shown = null;
+  drawnPerson = '';
+  renderPeople();
+  $('layout').classList.toggle('carousel', spinning);
+  document.documentElement.classList.toggle('snapping', spinning);
+  $('track').querySelectorAll('.snap').forEach((n) => n.remove());
+  navHeight = window.innerWidth < 900 ? $('side').offsetHeight : 0;
+  $('layout').style.setProperty('--nav-h', navHeight + 'px');
+  if (!spinning) {
+    $('track').style.height = '';
+    Array.from(cards()).forEach((c) => c.removeAttribute('style'));
+    highlight(Math.min(current, cards().length - 1));
+    return;
+  }
+  const stageHeight = $('stage').offsetHeight;
+  const stageWidth = $('stage').offsetWidth;
+  step = Math.round(window.innerHeight * 0.6);
+  const narrow = stageWidth < 600;
+  $('stage').style.setProperty('--cw', Math.min(360, stageWidth * (narrow ? 0.8 : 0.42)) + 'px');
+  $('stage').style.setProperty('--front', Math.round(stageHeight * 0.55) + 'px');
+  sizePerson();
+  $('track').style.height = stageHeight + step * (cards().length - 1) + 'px';
+  for (let i = 0; i < cards().length; i++) {
+    const marker = el('div', 'snap');
+    marker.style.top = i * step + 'px';
+    marker.style.scrollMarginTop = navHeight + 'px';
+    $('track').append(marker);
+  }
+  draw();
+}
+
+function draw() {
+  frame = 0;
+  if (!spinning) return;
+  const count = cards().length;
+  const target = Math.max(0, Math.min(count - 1, (navHeight - $('track').getBoundingClientRect().top) / step));
+  // ค่อย ๆ หมุนเข้าหาตำแหน่งที่เลื่อนถึง แม้เครื่องจะเลื่อนจอแบบกระตุก
+  shown = shown === null || Math.abs(target - shown) < 0.002 ? target : shown + (target - shown) * 0.16;
+  if (shown !== target) frame = requestAnimationFrame(draw);
+  const position = shown;
+  const stageHeight = $('stage').offsetHeight;
+  const stageWidth = $('stage').offsetWidth;
+  const width = cards()[0].offsetWidth;
+  const radius = Math.max(60, stageWidth / 2 - width * 0.37);
+  const front = stageHeight * 0.55;          // ขอบบนของใบหน้าสุด
+  const rise = stageHeight * 0.43;           // ใบหลังสุดอยู่สูงกว่าใบหน้าเท่านี้
+  Array.from(cards()).forEach((card, i) => {
+    const angle = (i - position) * 2 * Math.PI / count;
+    const depth = (Math.cos(angle) + 1) / 2;   // 1 = หน้าสุด, 0 = หลังสุด
+    const x = Math.sin(angle) * radius;
+    const y = front - (1 - depth) * rise;
+    const scale = 0.34 + 0.66 * Math.pow(depth, 1.4);
+    card.style.transform = 'translate(-50%,0) translate(' + x + 'px,' + y + 'px) scale(' + scale + ')';
+    card.style.opacity = String(0.45 + 0.55 * depth);
+    card.style.zIndex = String(Math.round(depth * 200));
+  });
+  highlight(Math.round(position));
+}
+
+function goTo(index) {
+  const behavior = 'smooth';
+  if (spinning) {
+    const top = $('track').getBoundingClientRect().top + window.scrollY - navHeight + index * step;
+    window.scrollTo({ top, behavior });
+  } else {
+    cards()[index].scrollIntoView({ behavior, block: 'start' });
+    highlight(index);
+  }
+}
+
+window.addEventListener('scroll', () => { if (!frame) frame = requestAnimationFrame(draw); }, { passive: true });
+window.addEventListener('resize', setupView);
+
+/* ---------- เข้าสู่ระบบ และเผยแพร่ ---------- */
+$('auth').addEventListener('click', () => {
+  if (admin) {
+    admin = false;
+    preview = false;
+    if (draft) showToast('การแก้ไขยังไม่เผยแพร่ ต้องดาวน์โหลด data.js ไปอัปก่อน');
+    store.remove('sessionStorage', AUTH_KEY);
+    render();
+    return;
+  }
+  openForm('เข้าสู่ระบบผู้ดูแล', [
+    { name: 'user', label: 'User', autocomplete: 'username' },
+    { name: 'pass', label: 'Password', type: 'password', autocomplete: 'current-password' }
+  ], 'เข้าสู่ระบบ', (v) => {
+    if (v.user !== ADMIN.user || v.pass !== ADMIN.pass) return 'User หรือ Password ไม่ถูกต้อง';
+    admin = true;
+    store.set('sessionStorage', AUTH_KEY, '1');
+    render();
+  });
+});
+
+$('addCard').addEventListener('click', () => editCard(null));
+$('preview').addEventListener('click', () => {
+  preview = !preview;
+  window.scrollTo(0, 0);
+  render();
+});
+
+$('discard').addEventListener('click', () => {
+  if (!confirm('ยกเลิกการแก้ไขที่ยังไม่เผยแพร่ทั้งหมด ?')) return;
+  draft = null;
+  store.remove('localStorage', DRAFT_KEY);
+  render();
+});
+
+$('export').addEventListener('click', () => {
+  const text = 'window.SITE_DATA = ' + JSON.stringify(draft || published, null, 2) + ';\n';
+  const link = el('a');
+  link.href = URL.createObjectURL(new Blob([text], { type: 'text/javascript;charset=utf-8' }));
+  link.download = 'data.js';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+});
+
+render();
+</script>
 </body>
 </html>
