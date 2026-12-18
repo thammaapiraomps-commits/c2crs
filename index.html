@@ -614,7 +614,7 @@ function sizePerson() {
   const many = Math.min(count * 150, width * (narrow ? 0.96 : 0.44));
   $('pic').style.setProperty('--pw', (count > 1 ? many : one) + 'px');
   // ใบด้านหลังลอดหลังรูปคน ใบหน้าสุดอยู่เหนือรูปเสมอ
-  $('pic').style.zIndex = narrow ? '' : count > 1 ? '170' : '100';
+  $('pic').style.zIndex = narrow ? '' : '50';
 }
 
 function editPerson(id) {
@@ -899,31 +899,24 @@ function draw() {
   const front = stageHeight * ratio;         // ขอบบนของใบหน้าสุด
   const rise = stageHeight * (ratio - (stageWidth < 600 ? 0.38 : 0.12));           // ใบหลังสุดอยู่สูงกว่าใบหน้าเท่านี้
   const narrow = stageWidth < 600;
-  const tilt = -22 * Math.PI / 180, cosT = Math.cos(tilt), sinT = Math.sin(tilt);
+  // วงโคจรเอียงจากซ้ายล่างไปขวาบน: การ์ดโฟกัสใหญ่ ใบอื่นเล็กลง จอกว้างเอียงน้อยกว่าเล็กน้อย
+  const tilt = (narrow ? -22 : -16) * Math.PI / 180, cosT = Math.cos(tilt), sinT = Math.sin(tilt);
+  const orbitW = stageWidth * (narrow ? 0.46 : 0.38);
+  const orbitH = stageHeight * (narrow ? 0.15 : 0.13);
+  const orbitY = stageHeight * (narrow ? 0.62 : 0.64);
   Array.from(cards()).forEach((card, i) => {
     const angle = (i - position) * 2 * Math.PI / count;
     const depth = (Math.cos(angle) + 1) / 2;   // 1 = หน้าสุด, 0 = หลังสุด
-    if (narrow) {
-      // มือถือ: วงโคจรเอียงจากซ้ายล่างไปขวาบน การ์ดโฟกัสใหญ่ ใบอื่นเล็กลง
-      const u = stageWidth * 0.46 * Math.sin(angle);
-      const v = stageHeight * 0.15 * Math.cos(angle);
-      const scale = 0.2 + 0.8 * Math.pow(depth, 5);
-      const half = card.offsetWidth * scale / 2;
-      const limit = stageWidth / 2 - half - 4;   // ไม่ให้การ์ดล้นขอบจอ
-      const cx = Math.max(-limit, Math.min(limit, u * cosT - v * sinT));
-      const cy = stageHeight * 0.62 + u * sinT + v * cosT;
-      card.style.transform = 'translate(-50%,0) translate(' + cx + 'px,' + (cy - card.offsetHeight * scale / 2) + 'px) scale(' + scale + ')';
-      card.style.opacity = String(0.12 + 0.88 * Math.pow(depth, 3));
-      // ใบที่วนไปด้านหลังจะอยู่ใต้รูป PIC
-      card.style.zIndex = String(depth >= 0.45 ? 100 + Math.round(depth * 100) : Math.round(depth * 40));
-      return;
-    }
-    const x = Math.sin(angle) * radius;
-    const y = front - (1 - depth) * rise;
-    const scale = 0.34 + 0.66 * Math.pow(depth, 1.4);
-    card.style.transform = 'translate(-50%,0) translate(' + x + 'px,' + y + 'px) scale(' + scale + ')';
+    const u = orbitW * Math.sin(angle);
+    const v = orbitH * Math.cos(angle);
+    const scale = narrow ? 0.2 + 0.8 * Math.pow(depth, 5) : 0.26 + 0.74 * Math.pow(depth, 4);
+    const limit = stageWidth / 2 - card.offsetWidth * scale / 2 - 4;   // ไม่ให้การ์ดล้นขอบ
+    const cx = Math.max(-limit, Math.min(limit, u * cosT - v * sinT));
+    const cy = orbitY + u * sinT + v * cosT;
+    card.style.transform = 'translate(-50%,0) translate(' + cx + 'px,' + (cy - card.offsetHeight * scale / 2) + 'px) scale(' + scale + ')';
     card.style.opacity = String(0.12 + 0.88 * Math.pow(depth, 3));
-    card.style.zIndex = String(Math.round(depth * 200));
+    // ใบที่วนไปด้านหลังจะอยู่ใต้รูป PIC
+    card.style.zIndex = String(depth >= 0.45 ? 100 + Math.round(depth * 100) : Math.round(depth * 40));
   });
   // พื้นหลังเลื่อนตามการหมุน รูปต่อกันได้พอดีจึงวนไม่รู้จบ
   const tile = window.innerHeight * BG_RATIO;
