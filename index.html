@@ -228,10 +228,25 @@ html.snapping .carousel .card.current{box-shadow:0 18px 50px rgba(37,99,235,.30)
   /* มือถือ: รูป PIC ใหญ่ อยู่หลังการ์ด ส่วนชื่ออยู่หน้าสุดเพื่ออ่านได้ */
   .carousel #pic{transform:none;left:calc(50% - var(--pw) / 2);z-index:auto}
   .carousel .person{max-width:none}
-  .carousel .photo{position:relative;z-index:20}
+  .carousel .photo{position:relative;z-index:50}
+  .carousel .card{max-height:none;overflow:visible}
+  .carousel .card .link{font-size:14px;min-height:44px}
+  .carousel .card h2{font-size:16px}
   .carousel figcaption{position:relative;z-index:260;padding:4px 6px}
   .carousel figcaption strong,#pic[data-count="3"] figcaption strong{font-size:13px;line-height:1.3}
   .carousel figcaption :is(span,a,small),#pic[data-count="3"] figcaption :is(span,a,small){font-size:11px;line-height:1.3}
+}
+#pinfo{display:none}
+@media(max-width:631px){
+  .carousel figcaption{display:none}
+  .carousel #pinfo{display:grid;gap:6px;position:absolute;right:0;top:calc(var(--front) - 20px);transform:translateY(-100%);
+    z-index:260;text-align:right;max-width:42%;pointer-events:none}
+  .carousel #pinfo:empty{display:none}
+  .pi{background:color-mix(in srgb,var(--surface) 88%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+    border:1px solid var(--border);border-radius:10px;padding:4px 8px;line-height:1.3;pointer-events:auto}
+  .pi strong{display:block;font-size:13px}
+  .pi span,.pi a{display:block;font-size:11px;color:var(--muted)}
+  .pi a{color:var(--primary-hover);font-weight:600;text-decoration:none}
 }
 </style>
 </head>
@@ -260,6 +275,7 @@ html.snapping .carousel .card.current{box-shadow:0 18px 50px rgba(37,99,235,.30)
     <nav id="side" aria-label="รายชื่อ Card"><ul id="menu"></ul></nav>
     <div id="track"><div id="stage">
       <div id="pic" aria-live="polite"></div>
+      <div id="pinfo"></div>
       <div class="grid" id="groups"></div>
     </div></div>
   </div>
@@ -267,11 +283,6 @@ html.snapping .carousel .card.current{box-shadow:0 18px 50px rgba(37,99,235,.30)
 
 <footer><div class="wrap foot">
   <span class="fnote">การไฟฟ้าส่วนภูมิภาค เขต 2 ภาคกลาง · ผลส.กบล.(ก2)</span>
-  <div class="ctl" id="ctl" hidden>
-    <button type="button" class="round" id="prev" aria-label="การ์ดก่อนหน้า">‹</button>
-    <span id="count" aria-live="polite"></span>
-    <button type="button" class="round" id="next" aria-label="การ์ดถัดไป">›</button>
-  </div>
 </div></footer>
 <div class="toast" role="status" aria-live="polite"></div>
 <dialog id="dlg" aria-labelledby="dlgTitle">
@@ -556,6 +567,21 @@ function showPerson(index) {
   if (!spinning) return;
   box.dataset.count = String(Math.max(1, people.length));
   (people.length ? people : [null]).forEach((p) => box.append(personNode(p)));
+  // มือถือ: ชื่อ (ไม่มีนามสกุล) ตำแหน่ง และเบอร์ติดต่อ ชิดขวาสุด
+  const info = $('pinfo');
+  info.textContent = '';
+  people.forEach((p) => {
+    const item = el('div', 'pi');
+    item.append(el('strong', '', p.first));
+    const role = (p.unit || '').replace(/\s*ผลส\.?\s*กบล\.?\s*\(ก2\)\s*/, '').trim();
+    if (role) item.append(el('span', '', role));
+    if (p.phone) {
+      const call = el('a', '', 'โทร ' + p.phone);
+      call.href = 'tel:' + p.phone.replace(/[^0-9+]/g, '');
+      item.append(call);
+    }
+    info.append(item);
+  });
   sizePerson();
 }
 
@@ -564,7 +590,7 @@ function sizePerson() {
   const count = Number($('pic').dataset.count || 1);
   const width = $('stage').offsetWidth;
   const narrow = width < 600;
-  const one = narrow ? Math.min(340, width * 0.8) : Math.min(240, width * 0.28);
+  const one = narrow ? Math.min(300, width * 0.64) : Math.min(240, width * 0.28);
   const many = Math.min(count * 150, width * (narrow ? 0.96 : 0.44));
   $('pic').style.setProperty('--pw', (count > 1 ? many : one) + 'px');
   // ใบด้านหลังลอดหลังรูปคน ใบหน้าสุดอยู่เหนือรูปเสมอ
@@ -805,7 +831,6 @@ function highlight(index) {
     }
   });
   Array.from(cards()).forEach((c, i) => c.classList.toggle('current', spinning && i === index));
-  $('count').textContent = (index + 1) + ' / ' + cards().length;
   showPerson(index);
 }
 
@@ -817,7 +842,6 @@ function setupView() {
   renderPeople();
   $('layout').classList.toggle('carousel', spinning);
   document.documentElement.classList.toggle('snapping', spinning);
-  $('ctl').hidden = !spinning;
   if (!spinning) {
     Array.from(cards()).forEach((c) => c.removeAttribute('style'));
     highlight(Math.min(current, cards().length - 1));
@@ -827,14 +851,14 @@ function setupView() {
   const stageHeight = $('stage').offsetHeight;
   const stageWidth = $('stage').offsetWidth;
   const narrow = stageWidth < 600;
-  $('stage').style.setProperty('--cw', Math.min(360, stageWidth * (narrow ? 0.8 : 0.42)) + 'px');
+  $('stage').style.setProperty('--cw', Math.min(360, stageWidth * (narrow ? 0.58 : 0.42)) + 'px');
   $('stage').style.setProperty('--front', Math.round(stageHeight * ratioOf(stageWidth, stageHeight)) + 'px');
   sizePerson();
   draw();
 }
 
 // สัดส่วนความสูงที่เว้นไว้ให้รูปผู้รับผิดชอบ จอเตี้ยให้รูปเล็กลงเพื่อให้การ์ดหน้าสุดไม่ถูกตัด
-function ratioOf(w, h) { return w >= 600 ? 0.58 : h < 420 ? 0.38 : 0.46; }
+function ratioOf(w, h) { return w >= 600 ? 0.58 : h < 420 ? 0.42 : 0.52; }
 
 function draw() {
   frame = 0;
@@ -850,15 +874,32 @@ function draw() {
   const radius = Math.max(60, stageWidth / 2 - width * 0.37);
   const ratio = ratioOf(stageWidth, stageHeight);
   const front = stageHeight * ratio;         // ขอบบนของใบหน้าสุด
-  const rise = stageHeight * (ratio - 0.12);           // ใบหลังสุดอยู่สูงกว่าใบหน้าเท่านี้
+  const rise = stageHeight * (ratio - (stageWidth < 600 ? 0.38 : 0.12));           // ใบหลังสุดอยู่สูงกว่าใบหน้าเท่านี้
+  const narrow = stageWidth < 600;
+  const tilt = -22 * Math.PI / 180, cosT = Math.cos(tilt), sinT = Math.sin(tilt);
   Array.from(cards()).forEach((card, i) => {
     const angle = (i - position) * 2 * Math.PI / count;
     const depth = (Math.cos(angle) + 1) / 2;   // 1 = หน้าสุด, 0 = หลังสุด
+    if (narrow) {
+      // มือถือ: วงโคจรเอียงจากซ้ายล่างไปขวาบน การ์ดโฟกัสใหญ่ ใบอื่นเล็กลง
+      const u = stageWidth * 0.46 * Math.sin(angle);
+      const v = stageHeight * 0.15 * Math.cos(angle);
+      const scale = 0.2 + 0.8 * Math.pow(depth, 5);
+      const half = card.offsetWidth * scale / 2;
+      const limit = stageWidth / 2 - half - 4;   // ไม่ให้การ์ดล้นขอบจอ
+      const cx = Math.max(-limit, Math.min(limit, u * cosT - v * sinT));
+      const cy = stageHeight * 0.62 + u * sinT + v * cosT;
+      card.style.transform = 'translate(-50%,0) translate(' + cx + 'px,' + (cy - card.offsetHeight * scale / 2) + 'px) scale(' + scale + ')';
+      card.style.opacity = String(0.12 + 0.88 * Math.pow(depth, 3));
+      // ใบที่วนไปด้านหลังจะอยู่ใต้รูป PIC
+      card.style.zIndex = String(depth >= 0.45 ? 100 + Math.round(depth * 100) : Math.round(depth * 40));
+      return;
+    }
     const x = Math.sin(angle) * radius;
     const y = front - (1 - depth) * rise;
     const scale = 0.34 + 0.66 * Math.pow(depth, 1.4);
     card.style.transform = 'translate(-50%,0) translate(' + x + 'px,' + y + 'px) scale(' + scale + ')';
-    card.style.opacity = String(0.45 + 0.55 * depth);
+    card.style.opacity = String(0.12 + 0.88 * Math.pow(depth, 3));
     card.style.zIndex = String(Math.round(depth * 200));
   });
   highlight(wrapIdx(Math.round(position)));
@@ -947,8 +988,6 @@ document.addEventListener('keydown', (e) => {
   else if (e.key === 'End') { e.preventDefault(); goTo(cards().length - 1); }
 });
 
-$('prev').addEventListener('click', () => spin(-1));
-$('next').addEventListener('click', () => spin(1));
 window.addEventListener('resize', setupView);
 
 /* ---------- เข้าสู่ระบบ และเผยแพร่ ---------- */
