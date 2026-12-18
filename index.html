@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>ผลส.กบล.(ก2)</title>
+<link rel="preload" as="image" href="bg.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -248,6 +249,26 @@ html.snapping .carousel .card.current{box-shadow:0 18px 50px rgba(37,99,235,.30)
   .pi span,.pi a{display:block;font-size:11px;color:var(--muted)}
   .pi a{color:var(--primary-hover);font-weight:600;text-decoration:none}
 }
+
+/* ===== v11: พื้นหลังนีออนต่อเนื่อง เลื่อนตามการหมุนการ์ด ===== */
+html.snapping body{background:#0a0a4a url(bg.webp) repeat-x 0 0 / auto 100%;background-attachment:scroll}
+html.snapping header,html.snapping footer{background:rgba(8,6,62,.55);color:#fff;border-color:rgba(255,255,255,.16)}
+html.snapping header strong{color:#fff}
+html.snapping header span,html.snapping .fnote{color:rgba(255,255,255,.75)}
+html.snapping header .btn{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.35);color:#fff}
+html.snapping header .btn:hover{background:rgba(255,255,255,.22)}
+html.snapping #side{background:rgba(8,6,62,.55);border-color:rgba(255,255,255,.18);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+html.snapping .nav{color:#fff}
+html.snapping .nav:hover{background:rgba(255,255,255,.14)}
+html.snapping .nav[aria-current="true"]{background:var(--primary);color:#fff}
+@media(max-width:899px){html.snapping .nav{background:rgba(255,255,255,.12)}html.snapping .nav[aria-current="true"]{background:var(--primary)}}
+html.snapping .carousel .card.current{box-shadow:0 0 0 2px rgba(255,255,255,.55),0 0 34px rgba(168,85,247,.55),0 18px 50px rgba(37,99,235,.45)}
+
+/* ===== v12: รูป PIC ไม่มีกรอบ ใช้รูปตัดพื้นหลัง (โปร่งใส) ===== */
+.photo{border:0;border-radius:0;background:none;box-shadow:none;overflow:hidden}
+.photo img{object-fit:contain;object-position:center bottom;filter:drop-shadow(0 8px 18px rgba(0,0,0,.35))}
+.photo svg{fill:#93b4f5;opacity:.55}
+.thumb{background:var(--primary-light)}
 </style>
 </head>
 <body>
@@ -844,6 +865,7 @@ function setupView() {
   document.documentElement.classList.toggle('snapping', spinning);
   if (!spinning) {
     Array.from(cards()).forEach((c) => c.removeAttribute('style'));
+    document.body.style.backgroundPositionX = '';
     highlight(Math.min(current, cards().length - 1));
     return;
   }
@@ -859,6 +881,8 @@ function setupView() {
 
 // สัดส่วนความสูงที่เว้นไว้ให้รูปผู้รับผิดชอบ จอเตี้ยให้รูปเล็กลงเพื่อให้การ์ดหน้าสุดไม่ถูกตัด
 function ratioOf(w, h) { return w >= 600 ? 0.58 : h < 420 ? 0.42 : 0.52; }
+
+const BG_RATIO = 2172 / 724;   // สัดส่วนรูปพื้นหลัง กว้าง/สูง
 
 function draw() {
   frame = 0;
@@ -902,6 +926,9 @@ function draw() {
     card.style.opacity = String(0.12 + 0.88 * Math.pow(depth, 3));
     card.style.zIndex = String(Math.round(depth * 200));
   });
+  // พื้นหลังเลื่อนตามการหมุน รูปต่อกันได้พอดีจึงวนไม่รู้จบ
+  const tile = window.innerHeight * BG_RATIO;
+  document.body.style.backgroundPositionX = (-position * tile / count * 0.6) + 'px';
   highlight(wrapIdx(Math.round(position)));
 }
 
