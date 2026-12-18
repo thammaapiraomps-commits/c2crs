@@ -156,6 +156,74 @@ input[type=checkbox]{display:inline;width:auto;margin-right:8px}
 }
 .thumb{flex:none;width:44px;height:44px;border-radius:50%;object-fit:cover;object-position:top}
 label .thumb{display:block;width:88px;height:88px;margin-top:8px}
+
+/* ===== v8: หน้าจอตายตัว header/footer ค้าง, UI ยุคใหม่ ===== */
+html{-webkit-text-size-adjust:100%}
+:root{--grad:linear-gradient(135deg,#2563eb,#0ea5e9)}
+body{background:radial-gradient(1100px 480px at 8% -8%,#dbeafe 0,transparent 62%),radial-gradient(800px 380px at 100% 0,#e0f2fe 0,transparent 58%),var(--bg);
+  background-attachment:fixed;-webkit-font-smoothing:antialiased}
+header{position:relative;z-index:20;flex:none;padding-top:env(safe-area-inset-top);
+  background:color-mix(in srgb,var(--surface) 80%,transparent);-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px)}
+header .wrap{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+.mark{background:var(--grad);box-shadow:0 6px 16px rgba(37,99,235,.28)}
+.btn{border-radius:12px;transition:background .15s,border-color .15s,transform .1s}
+.btn:active{transform:scale(.97)}
+.card{border-radius:20px}
+.link{border-radius:14px;min-height:52px}
+.link:active{transform:scale(.98)}
+footer{flex:none;padding:8px 0 calc(8px + env(safe-area-inset-bottom));
+  background:color-mix(in srgb,var(--surface) 80%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.foot{display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+.foot:has(#ctl[hidden]){justify-content:center}
+.fnote{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.ctl{display:flex;align-items:center;gap:10px;flex:none;font-size:14px;font-variant-numeric:tabular-nums}
+.round{width:40px;height:40px;border-radius:50%;border:1px solid var(--border);background:var(--surface);color:var(--text);
+  font:inherit;font-size:22px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0 0 3px}
+.round:hover{border-color:var(--primary);color:var(--primary)}
+.round:active{transform:scale(.94)}
+.round:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
+
+/* โหมดหมุน: ไม่ให้หน้าเลื่อน ส่วนหัวและท้ายอยู่กับที่ */
+html.snapping,html.snapping body{height:100%;overflow:hidden;overscroll-behavior:none}
+html.snapping body{height:100vh;height:100dvh}
+html.snapping main.wrap{flex:1 1 0;min-height:0;display:flex;flex-direction:column;overflow:hidden;
+  padding:12px max(16px,env(safe-area-inset-left)) 12px}
+html.snapping .layout{flex:1;min-height:0;align-items:stretch}
+html.snapping #side{position:static;align-self:start;max-height:100%}
+html.snapping #track{height:100%;align-self:stretch}
+html.snapping .carousel #stage{position:relative;top:auto;height:100%;touch-action:none;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
+html.snapping .carousel .card.current{box-shadow:0 18px 50px rgba(37,99,235,.30),0 0 0 2px color-mix(in srgb,var(--accent) 45%,transparent)}
+@media(max-width:899px){
+  html.snapping .layout{display:flex;flex-direction:column;gap:8px}
+  html.snapping #side{flex:none;align-self:stretch;max-height:none;margin:0}
+  html.snapping #track{flex:1;min-height:0;height:auto}
+  #side{border-radius:16px}
+  #side ul{scrollbar-width:none}
+  #side ul::-webkit-scrollbar{display:none}
+  .nav{padding:9px 14px;border-radius:999px;background:var(--bg)}
+}
+@media(max-width:560px){
+  header span{display:none}
+  header .wrap{padding-top:10px;padding-bottom:10px}
+  .mark{width:38px;height:38px}
+  .fnote{font-size:12px}
+  html.snapping main.wrap{padding-top:8px;padding-bottom:8px}
+}
+@media(max-height:520px){header span{display:none}header .wrap{padding-top:6px;padding-bottom:6px}}
+@media(prefers-color-scheme:dark){
+  :root{--bg:#0b1220;--surface:#121c31;--border:#25324d;--text:#e6edf8;--muted:#97a6c0;--primary:#3b82f6;--primary-hover:#7db0ff;--primary-light:#16275a;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 12px 32px rgba(0,0,0,.4)}
+  body{background:radial-gradient(1000px 460px at 8% -8%,#12306b 0,transparent 62%),var(--bg);background-attachment:fixed}
+  .badge.ready{color:#4ade80}.error,.btn.danger{color:#f87171}
+  .photo svg{fill:#34508f}
+  .toast{background:#1e2b46;border:1px solid var(--border)}
+  .nav{background:var(--primary-light)}
+  .nav[aria-current="true"]{background:var(--primary)}
+  .icon{background:var(--primary-light)}
+  input{background:var(--bg);color:var(--text)}
+  dialog{background:var(--surface);color:var(--text)}
+}
 </style>
 </head>
 <body>
@@ -188,7 +256,14 @@ label .thumb{display:block;width:88px;height:88px;margin-top:8px}
   </div>
 </main>
 
-<footer><div class="wrap">ผลส.กบล.(ก2)</div></footer>
+<footer><div class="wrap foot">
+  <span class="fnote">การไฟฟ้าส่วนภูมิภาค เขต 2 ภาคกลาง · ผลส.กบล.(ก2)</span>
+  <div class="ctl" id="ctl" hidden>
+    <button type="button" class="round" id="prev" aria-label="การ์ดก่อนหน้า">‹</button>
+    <span id="count" aria-live="polite"></span>
+    <button type="button" class="round" id="next" aria-label="การ์ดถัดไป">›</button>
+  </div>
+</div></footer>
 <div class="toast" role="status" aria-live="polite"></div>
 <dialog id="dlg" aria-labelledby="dlgTitle">
   <form id="dlgForm" novalidate>
@@ -696,27 +771,32 @@ function render() {
   setupView();
 }
 
-/* ---------- การ์ดหมุนตามการเลื่อนจอ ---------- */
+/* ---------- การ์ดหมุนวน (หน้าจอไม่เลื่อน) ---------- */
 let spinning = false;
 let current = 0;
-let shown = null;
-let step = 1;
-let navHeight = 0;
+let shown = null;   // ตำแหน่งที่แสดงอยู่ (เลื่อนเข้าหา pos อย่างนุ่มนวล)
+let pos = 0;        // ตำแหน่งเป้าหมาย ไม่จำกัดช่วง จึงวนต่อได้ไม่รู้จบ
+let anchor = 0;
 let frame = 0;
+let settleTimer = 0;
+let dragged = false;
 
 const cards = () => $('groups').children;
+const wrapIdx = (n) => { const c = cards().length; return ((n % c) + c) % c; };
+const kick = () => { if (!frame) frame = requestAnimationFrame(draw); };
 
 function highlight(index) {
   current = index;
   Array.from($('menu').querySelectorAll('.nav')).forEach((b, i) => {
     b.setAttribute('aria-current', i === index ? 'true' : 'false');
-    if (i === index && window.innerWidth < 900) {
+    if (i === index && spinning && window.innerWidth < 900) {
       const list = $('menu');
       list.scrollLeft += b.getBoundingClientRect().left - list.getBoundingClientRect().left
         - (list.clientWidth - b.offsetWidth) / 2;
     }
   });
   Array.from(cards()).forEach((c, i) => c.classList.toggle('current', spinning && i === index));
+  $('count').textContent = (index + 1) + ' / ' + cards().length;
   showPerson(index);
 }
 
@@ -728,47 +808,40 @@ function setupView() {
   renderPeople();
   $('layout').classList.toggle('carousel', spinning);
   document.documentElement.classList.toggle('snapping', spinning);
-  $('track').querySelectorAll('.snap').forEach((n) => n.remove());
-  navHeight = window.innerWidth < 900 ? $('side').offsetHeight : 0;
-  $('layout').style.setProperty('--nav-h', navHeight + 'px');
+  $('ctl').hidden = !spinning;
   if (!spinning) {
-    $('track').style.height = '';
     Array.from(cards()).forEach((c) => c.removeAttribute('style'));
     highlight(Math.min(current, cards().length - 1));
     return;
   }
+  pos = Math.round(pos);
   const stageHeight = $('stage').offsetHeight;
   const stageWidth = $('stage').offsetWidth;
-  step = Math.round(window.innerHeight * 0.6);
   const narrow = stageWidth < 600;
   $('stage').style.setProperty('--cw', Math.min(360, stageWidth * (narrow ? 0.8 : 0.42)) + 'px');
-  $('stage').style.setProperty('--front', Math.round(stageHeight * 0.55) + 'px');
+  $('stage').style.setProperty('--front', Math.round(stageHeight * ratioOf(stageWidth, stageHeight)) + 'px');
   sizePerson();
-  $('track').style.height = stageHeight + step * (cards().length - 1) + 'px';
-  for (let i = 0; i < cards().length; i++) {
-    const marker = el('div', 'snap');
-    marker.style.top = i * step + 'px';
-    marker.style.scrollMarginTop = navHeight + 'px';
-    $('track').append(marker);
-  }
   draw();
 }
+
+// สัดส่วนความสูงที่เว้นไว้ให้รูปผู้รับผิดชอบ จอเตี้ยให้รูปเล็กลงเพื่อให้การ์ดหน้าสุดไม่ถูกตัด
+function ratioOf(w, h) { return w >= 600 ? 0.58 : h < 420 ? 0.38 : 0.46; }
 
 function draw() {
   frame = 0;
   if (!spinning) return;
   const count = cards().length;
-  const target = Math.max(0, Math.min(count - 1, (navHeight - $('track').getBoundingClientRect().top) / step));
-  // ค่อย ๆ หมุนเข้าหาตำแหน่งที่เลื่อนถึง แม้เครื่องจะเลื่อนจอแบบกระตุก
-  shown = shown === null || Math.abs(target - shown) < 0.002 ? target : shown + (target - shown) * 0.16;
-  if (shown !== target) frame = requestAnimationFrame(draw);
+  // ค่อย ๆ หมุนเข้าหาตำแหน่งเป้าหมาย
+  shown = shown === null || Math.abs(pos - shown) < 0.002 ? pos : shown + (pos - shown) * 0.18;
+  if (shown !== pos) frame = requestAnimationFrame(draw);
   const position = shown;
   const stageHeight = $('stage').offsetHeight;
   const stageWidth = $('stage').offsetWidth;
   const width = cards()[0].offsetWidth;
   const radius = Math.max(60, stageWidth / 2 - width * 0.37);
-  const front = stageHeight * 0.55;          // ขอบบนของใบหน้าสุด
-  const rise = stageHeight * 0.43;           // ใบหลังสุดอยู่สูงกว่าใบหน้าเท่านี้
+  const ratio = ratioOf(stageWidth, stageHeight);
+  const front = stageHeight * ratio;         // ขอบบนของใบหน้าสุด
+  const rise = stageHeight * (ratio - 0.12);           // ใบหลังสุดอยู่สูงกว่าใบหน้าเท่านี้
   Array.from(cards()).forEach((card, i) => {
     const angle = (i - position) * 2 * Math.PI / count;
     const depth = (Math.cos(angle) + 1) / 2;   // 1 = หน้าสุด, 0 = หลังสุด
@@ -779,21 +852,94 @@ function draw() {
     card.style.opacity = String(0.45 + 0.55 * depth);
     card.style.zIndex = String(Math.round(depth * 200));
   });
-  highlight(Math.round(position));
+  highlight(wrapIdx(Math.round(position)));
+}
+
+// เลื่อนแบบต่อเนื่อง (ล้อเมาส์ นิ้วปัด) แล้วหยุดที่การ์ดใบใดใบหนึ่งเสมอ
+function drag(delta) {
+  if (!spinning) return;
+  if (!settleTimer) anchor = Math.round(pos);
+  pos = Math.max(anchor - 2.2, Math.min(anchor + 2.2, pos + delta));
+  kick();
+  clearTimeout(settleTimer);
+  settleTimer = setTimeout(() => {
+    settleTimer = 0;
+    // เลื่อนเกิน 30% ของระยะหนึ่งใบ ถือว่าไปใบถัดไป
+    pos = pos >= anchor ? Math.floor(pos + 0.7) : Math.ceil(pos - 0.7);
+    kick();
+  }, 140);
+}
+
+function spin(by) {
+  if (!spinning) return;
+  clearTimeout(settleTimer);
+  settleTimer = 0;
+  pos = Math.round(pos) + by;
+  kick();
 }
 
 function goTo(index) {
-  const behavior = 'smooth';
   if (spinning) {
-    const top = $('track').getBoundingClientRect().top + window.scrollY - navHeight + index * step;
-    window.scrollTo({ top, behavior });
+    const count = cards().length;
+    const base = Math.round(pos);
+    let d = wrapIdx(index) - wrapIdx(base);
+    if (d > count / 2) d -= count;
+    if (d < -count / 2) d += count;
+    clearTimeout(settleTimer);
+    settleTimer = 0;
+    pos = base + d;
+    kick();
   } else {
-    cards()[index].scrollIntoView({ behavior, block: 'start' });
+    cards()[index].scrollIntoView({ behavior: 'smooth', block: 'start' });
     highlight(index);
   }
 }
 
-window.addEventListener('scroll', () => { if (!frame) frame = requestAnimationFrame(draw); }, { passive: true });
+const modalOpen = () => $('dlg').open;
+
+document.addEventListener('wheel', (e) => {
+  if (!spinning || modalOpen()) return;
+  e.preventDefault();
+  const unit = e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 300 : 1;
+  const d = (Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX) * unit;
+  drag(d / 300);
+}, { passive: false });
+
+let touchX = 0, touchY = 0, startX = 0, startY = 0;
+$('stage').addEventListener('touchstart', (e) => {
+  const t = e.touches[0];
+  touchX = startX = t.clientX;
+  touchY = startY = t.clientY;
+  dragged = false;
+}, { passive: true });
+$('stage').addEventListener('touchmove', (e) => {
+  if (!spinning) return;
+  const t = e.touches[0];
+  const dy = touchY - t.clientY, dx = touchX - t.clientX;
+  touchX = t.clientX;
+  touchY = t.clientY;
+  if (Math.abs(t.clientX - startX) + Math.abs(t.clientY - startY) > 10) dragged = true;
+  if (e.cancelable) e.preventDefault();
+  drag((Math.abs(dy) >= Math.abs(dx) ? dy : dx) / 240);
+}, { passive: false });
+// ปัดนิ้วแล้วไม่ถือเป็นการกดปุ่ม
+$('stage').addEventListener('click', (e) => {
+  if (dragged) { e.preventDefault(); e.stopPropagation(); dragged = false; }
+}, true);
+
+document.addEventListener('keydown', (e) => {
+  if (!spinning || modalOpen() || e.altKey || e.ctrlKey || e.metaKey) return;
+  const tag = (e.target.tagName || '').toLowerCase();
+  if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+  const next = ['ArrowDown', 'ArrowRight', 'PageDown'], prev = ['ArrowUp', 'ArrowLeft', 'PageUp'];
+  if (next.includes(e.key)) { e.preventDefault(); spin(1); }
+  else if (prev.includes(e.key)) { e.preventDefault(); spin(-1); }
+  else if (e.key === 'Home') { e.preventDefault(); goTo(0); }
+  else if (e.key === 'End') { e.preventDefault(); goTo(cards().length - 1); }
+});
+
+$('prev').addEventListener('click', () => spin(-1));
+$('next').addEventListener('click', () => spin(1));
 window.addEventListener('resize', setupView);
 
 /* ---------- เข้าสู่ระบบ และเผยแพร่ ---------- */
