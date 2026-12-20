@@ -178,3 +178,164 @@
   decorate();
   if(!pic.hidden) animateIn();
 })();
+/* =========================================
+   C2CRS - CYBER FUTURISTIC PIC V3
+   ========================================= */
+
+#pic figcaption,
+#pinfo .pi {
+    position: relative !important;
+    isolation: isolate;
+    overflow: hidden !important;
+
+    background: linear-gradient(
+        135deg,
+        #123d65 0%,
+        #06182f 45%,
+        #082c4d 100%
+    ) !important;
+
+    border: 1px solid #38caff !important;
+    border-top: 3px solid #8cecff !important;
+    border-radius: 0 !important;
+
+    clip-path: polygon(
+        16px 0,
+        100% 0,
+        100% calc(100% - 16px),
+        calc(100% - 16px) 100%,
+        0 100%,
+        0 16px
+    ) !important;
+
+    padding: 12px 18px !important;
+    color: #e7faff !important;
+
+    box-shadow:
+        inset 0 0 24px #009dff35,
+        inset 0 -2px 0 #29caff !important;
+
+    transition: background 0.35s ease,
+                box-shadow 0.35s ease;
+}
+
+/* Holographic Grid */
+
+#pic figcaption::before,
+#pinfo .pi::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+
+    background-image:
+        linear-gradient(
+            #38bfff12 1px,
+            transparent 1px
+        ),
+        linear-gradient(
+            90deg,
+            #38bfff12 1px,
+            transparent 1px
+        );
+
+    background-size: 16px 16px;
+}
+
+/* Animated Blue Scanner */
+
+#pic figcaption::after,
+#pinfo .pi::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -40px;
+    height: 40px;
+    z-index: -1;
+    pointer-events: none;
+
+    background: linear-gradient(
+        transparent,
+        #00bfff30,
+        #80eaff60,
+        transparent
+    );
+
+    animation: cyberPicScan 4s linear infinite;
+}
+
+@keyframes cyberPicScan {
+    from { top: -40px; }
+    to   { top: 100%; }
+}
+
+/* PIC Name */
+
+#pic figcaption strong,
+#pinfo .pi strong {
+    color: #e7faff !important;
+    font-weight: 800 !important;
+    text-shadow:
+        0 0 8px #00bfff80,
+        0 0 20px #008cff50 !important;
+}
+
+/* PIC Description */
+
+#pic figcaption small,
+#pic figcaption span,
+#pinfo .pi small,
+#pinfo .pi span {
+    color: #a4dcff !important;
+}
+
+/* Cyber Phone Button */
+
+#pic figcaption a,
+#pinfo .pi a {
+    background: #073451 !important;
+    border: 1px solid #299fd8 !important;
+    border-radius: 3px !important;
+    color: #a4efff !important;
+
+    box-shadow:
+        inset 0 0 10px #00bfff30,
+        0 0 8px #00bfff25 !important;
+
+    transition: all 0.25s ease;
+}
+
+#pic figcaption a:hover,
+#pinfo .pi a:hover {
+    background: #08649b !important;
+    color: #ffffff !important;
+    box-shadow: 0 0 16px #00bfff80 !important;
+}
+
+/* PIC Image Blue Aura */
+
+#pic img {
+    filter:
+        drop-shadow(0 0 12px #008cff60)
+        drop-shadow(0 0 24px #00bfff30);
+}
+
+/* Mobile Responsive */
+
+@media (max-width: 631px) {
+    #pic figcaption,
+    #pinfo .pi {
+        padding: 7px 9px !important;
+    }
+}
+
+/* Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+    #pic figcaption::after,
+    #pinfo .pi::after {
+        animation: none !important;
+    }
+}
