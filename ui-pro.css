@@ -281,4 +281,226 @@ input:focus-visible{box-shadow:0 0 0 3px #497ce025}
         animation: none !important;
     }
 }
+/* =========================================
+   C2CRS - PIC HOLOGRAPHIC HUD V4
+   ========================================= */
+
+.pic-hud-stage {
+    position: relative !important;
+    isolation: isolate;
+    overflow: visible !important;
+}
+
+/* Original PIC Image */
+
+.pic-hud-stage > img {
+    position: relative !important;
+    z-index: 2;
+    filter:
+        drop-shadow(0 0 12px #008cff70)
+        drop-shadow(0 0 25px #00bfff30);
+}
+
+/* HUD Container */
+
+.pic-hud-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    overflow: visible;
+}
+
+/* Blue Ambient Light */
+
+.pic-hud-aura {
+    position: absolute;
+    inset: -10%;
+
+    background: radial-gradient(
+        ellipse at center,
+        #008cff55 0%,
+        #00bfff20 35%,
+        transparent 70%
+    );
+
+    animation: picAuraPulse 3s ease-in-out infinite;
+}
+
+/* Rotating Outer Ring */
+
+.pic-hud-ring {
+    position: absolute;
+    top: 43%;
+    left: 50%;
+    width: 90%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+
+    background: conic-gradient(
+        from 0deg,
+        #42d9ff 0deg 45deg,
+        transparent 45deg 110deg,
+        #008cff 110deg 165deg,
+        transparent 165deg 235deg,
+        #83eaff 235deg 280deg,
+        transparent 280deg 360deg
+    );
+
+    -webkit-mask: radial-gradient(
+        farthest-side,
+        transparent calc(100% - 2px),
+        #000 calc(100% - 1px)
+    );
+
+    mask: radial-gradient(
+        farthest-side,
+        transparent calc(100% - 2px),
+        #000 calc(100% - 1px)
+    );
+
+    animation: picHudRotate 14s linear infinite;
+}
+
+/* Counter Rotating Inner Ring */
+
+.pic-hud-ring-inner {
+    position: absolute;
+    top: 43%;
+    left: 50%;
+    width: 76%;
+    aspect-ratio: 1;
+
+    border: 2px dashed #38caff65;
+    border-radius: 50%;
+
+    animation: picHudRotate 22s linear infinite reverse;
+}
+
+/* Static Precision Ring */
+
+.pic-hud-ring-static {
+    position: absolute;
+    top: 43%;
+    left: 50%;
+    width: 83%;
+    aspect-ratio: 1;
+
+    transform: translate(-50%, -50%);
+    border: 1px solid #38caff40;
+    border-radius: 50%;
+
+    box-shadow:
+        0 0 18px #008cff25,
+        inset 0 0 18px #008cff15;
+}
+
+/* Target Lock Corners */
+
+.pic-hud-target {
+    position: absolute;
+    inset: 8% 4% 12%;
+
+    background:
+        linear-gradient(#38caff, #38caff)
+            left top / 26px 1px,
+        linear-gradient(#38caff, #38caff)
+            left top / 1px 26px,
+        linear-gradient(#38caff, #38caff)
+            right top / 26px 1px,
+        linear-gradient(#38caff, #38caff)
+            right top / 1px 26px,
+        linear-gradient(#38caff, #38caff)
+            left bottom / 26px 1px,
+        linear-gradient(#38caff, #38caff)
+            left bottom / 1px 26px,
+        linear-gradient(#38caff, #38caff)
+            right bottom / 26px 1px,
+        linear-gradient(#38caff, #38caff)
+            right bottom / 1px 26px;
+
+    background-repeat: no-repeat;
+    opacity: .8;
+}
+
+/* Holographic Platform */
+
+.pic-hud-platform {
+    position: absolute;
+    bottom: -3%;
+    left: 50%;
+    width: 94%;
+    height: 24px;
+
+    transform: translateX(-50%);
+    border: 1px solid #38d9ff;
+    border-radius: 50%;
+
+    box-shadow:
+        0 0 15px #00bfff70,
+        inset 0 0 12px #008cff60;
+
+    animation: picPlatformPulse 2.5s ease-in-out infinite;
+}
+
+.pic-hud-platform::after {
+    content: "";
+    position: absolute;
+    inset: -6px -15px;
+
+    border: 1px solid #38caff40;
+    border-radius: 50%;
+}
+
+/* Motion System */
+
+@keyframes picHudRotate {
+    from {
+        transform:
+            translate(-50%, -50%)
+            rotate(0deg);
+    }
+    to {
+        transform:
+            translate(-50%, -50%)
+            rotate(360deg);
+    }
+}
+
+@keyframes picAuraPulse {
+    0%, 100% {
+        opacity: .55;
+        transform: scale(.95);
+    }
+    50% {
+        opacity: 1;
+        transform: scale(1.05);
+    }
+}
+
+@keyframes picPlatformPulse {
+    0%, 100% {
+        opacity: .6;
+    }
+    50% {
+        opacity: 1;
+    }
+}
+
+/* Reduced Motion Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .pic-hud-ring,
+    .pic-hud-ring-inner,
+    .pic-hud-aura,
+    .pic-hud-platform {
+        animation: none !important;
+    }
+
+    .pic-hud-ring,
+    .pic-hud-ring-inner {
+        transform: translate(-50%, -50%);
+    }
+}
 
