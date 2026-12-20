@@ -281,3 +281,135 @@ input:focus-visible{box-shadow:0 0 0 3px #497ce025}
         animation: none !important;
     }
 }
+
+/* =========================================
+   C2CRS - PIC HUD V5
+   NON-INVASIVE MOTION SYSTEM
+   ========================================= */
+
+#pic figure {
+    isolation: isolate;
+}
+
+/* =========================================
+   ROTATING OUTER HUD RING
+   ========================================= */
+
+#pic figure::before {
+    content: "" !important;
+    position: absolute !important;
+
+    top: 40%;
+    left: 50%;
+
+    width: 95%;
+    aspect-ratio: 1 / 1;
+
+    border-radius: 50%;
+    pointer-events: none !important;
+    z-index: -1;
+
+    background: conic-gradient(
+        from 0deg,
+        #83eaff 0deg 35deg,
+        transparent 35deg 75deg,
+        #008cff 75deg 140deg,
+        transparent 140deg 185deg,
+        #42d9ff 185deg 230deg,
+        transparent 230deg 280deg,
+        #00aaff 280deg 320deg,
+        transparent 320deg 360deg
+    );
+
+    -webkit-mask: radial-gradient(
+        farthest-side,
+        transparent calc(100% - 3px),
+        #000 calc(100% - 2px)
+    );
+
+    mask: radial-gradient(
+        farthest-side,
+        transparent calc(100% - 3px),
+        #000 calc(100% - 2px)
+    );
+
+    transform: translate(-50%, -50%);
+
+    animation: c2crsHudSpinV5
+        12s linear infinite !important;
+
+    will-change: transform;
+    opacity: .9;
+}
+
+/* =========================================
+   COUNTER ROTATING INNER RING
+   ========================================= */
+
+#pic figure::after {
+    content: "" !important;
+    position: absolute !important;
+
+    top: 40%;
+    left: 50%;
+
+    width: 82%;
+    aspect-ratio: 1 / 1;
+
+    border: 2px dashed #38caff90;
+    border-radius: 50%;
+
+    pointer-events: none !important;
+    z-index: -1;
+
+    box-shadow:
+        0 0 18px #008cff45,
+        inset 0 0 15px #00bfff25;
+
+    transform: translate(-50%, -50%);
+
+    animation: c2crsHudSpinV5
+        20s linear infinite reverse !important;
+
+    will-change: transform;
+}
+
+/* =========================================
+   ORIGINAL PIC IMAGE
+   ========================================= */
+
+#pic img {
+    filter:
+        drop-shadow(0 0 10px #008cff65)
+        drop-shadow(0 0 22px #00bfff35);
+}
+
+/* =========================================
+   HUD ANIMATION
+   ========================================= */
+
+@keyframes c2crsHudSpinV5 {
+    0% {
+        transform:
+            translate(-50%, -50%)
+            rotate(0deg);
+    }
+
+    100% {
+        transform:
+            translate(-50%, -50%)
+            rotate(360deg);
+    }
+}
+
+/* =========================================
+   ACCESSIBILITY
+   ========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+    #pic figure::before,
+    #pic figure::after {
+        animation: none !important;
+    }
+}
+
