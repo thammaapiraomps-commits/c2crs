@@ -27,11 +27,11 @@ window.SITE_DATA = {
       "items": [
         {
           "name": "ตรวจสอบและเปลี่ยน VOC user",
-          "url": ""
+          "url": "https://script.google.com/macros/s/AKfycbxtSOOySigOSxgWVzH3aXmUKpR4n6_Fm4MDpBVgHOlCQ8zwyk_WKxhFFyvDZ4N27FWN/exec"
         },
         {
           "name": "VOC SLA tracker",
-          "url": ""
+          "url": "https://script.google.com/macros/s/AKfycbx3RoCNVbMwznaAs9rEwidTnVVJBVo2xNZiGX41mKTtbNYyA_Y2_iCoFRCdzSuNnZ0B/exec"
         }
       ],
       "pics": [
