@@ -268,6 +268,70 @@ html.snapping .carousel .card.current{box-shadow:0 0 0 2px rgba(255,255,255,.55)
 .photo img{object-fit:contain;object-position:center bottom;filter:drop-shadow(0 8px 18px rgba(0,0,0,.35))}
 .photo svg{fill:#93b4f5;opacity:.55}
 .thumb{background:var(--primary-light)}
+
+/* ===== v13: HUD cyber-futuristic — วงแหวน PIC (นอก/ใน หมุนได้) และกล่องข้อมูล PIC ===== */
+.photo{position:relative;overflow:visible;container-type:size;isolation:isolate}
+.photo img{position:relative;z-index:1}
+.photo .hud-ring{position:absolute;z-index:0;justify-self:start;align-self:end;left:50%;bottom:calc(min(100cqh,150cqw) * .47);width:min(104cqw,96cqh);height:auto;aspect-ratio:1;
+  transform:translate(-50%,50%);fill:none;stroke:none;opacity:1;overflow:visible;pointer-events:none;
+  filter:drop-shadow(0 0 5px rgba(34,211,238,.75)) drop-shadow(0 0 14px rgba(168,85,247,.55))}
+.hud-ring .core{fill:rgba(34,211,238,.07);stroke:rgba(34,211,238,.28);stroke-width:.6}
+.hud-ring g{transform-box:fill-box;transform-origin:50% 50%}
+.hud-ring .r{fill:none;stroke-linecap:round}
+.hud-ring .cy{stroke:#22d3ee}.hud-ring .mg{stroke:#e879f9}
+.hud-ring .ticks{stroke-width:5;stroke-dasharray:.9 5.4;opacity:.55}
+.hud-ring .o1{animation:hudcw 26s linear infinite}
+.hud-ring .o2{animation:hudccw 11s linear infinite}
+.hud-ring .o3{animation:hudcw 7s linear infinite}
+.hud-ring .i1{animation:hudccw 17s linear infinite}
+.hud-ring .i2{animation:hudcw 9s linear infinite}
+.hud-ring .i3{animation:hudccw 5.5s linear infinite}
+.hud-ring .pulse{animation:hudpulse 3.2s ease-in-out infinite}
+@keyframes hudcw{to{transform:rotate(360deg)}}
+@keyframes hudccw{to{transform:rotate(-360deg)}}
+@keyframes hudpulse{50%{opacity:.35}}
+
+/* เส้นเชื่อมจากรูป ไปยังกล่องข้อมูล (จอใหญ่: กล่องอยู่ใต้รูป) */
+@media(min-width:632px){
+  .carousel .photo::after{content:"";position:absolute;z-index:2;left:50%;bottom:-18px;width:12px;height:18px;transform:translateX(-50%);
+    background:linear-gradient(#22d3ee,#22d3ee) 50% 0/1px 100% no-repeat,radial-gradient(circle,#22d3ee 0 2px,transparent 2.5px) 50% 100%/6px 6px no-repeat;
+    filter:drop-shadow(0 0 4px #22d3ee)}
+  .carousel figcaption{position:relative;margin-top:18px;padding:7px 12px 8px;border:1px solid rgba(34,211,238,.4);border-radius:3px;
+    color:#fff;background:
+      linear-gradient(180deg,transparent,rgba(34,211,238,.18),transparent) 0 -40px/100% 40px no-repeat,
+      repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 3px),
+      linear-gradient(135deg,rgba(10,8,70,.82),rgba(60,12,104,.72));
+    box-shadow:0 0 18px rgba(34,211,238,.22),inset 0 0 14px rgba(168,85,247,.22);
+    -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);animation:hudscan 4.5s linear infinite}
+  .carousel figcaption::before,.carousel figcaption::after{content:"";position:absolute;width:11px;height:11px;pointer-events:none;
+    border:2px solid #22d3ee;filter:drop-shadow(0 0 3px #22d3ee)}
+  .carousel figcaption::before{left:-3px;top:-3px;border-right:0;border-bottom:0}
+  .carousel figcaption::after{right:-3px;bottom:-3px;border-left:0;border-top:0}
+  .carousel figcaption small{display:flex;align-items:center;justify-content:center;gap:6px;color:#67e8f9;font-size:10.5px;
+    letter-spacing:.14em;margin-bottom:2px;text-shadow:0 0 6px rgba(34,211,238,.8)}
+  .carousel figcaption small::before{content:"";width:5px;height:5px;border-radius:50%;background:#22d3ee;box-shadow:0 0 6px #22d3ee;animation:hudblink 1.4s steps(2) infinite}
+  .carousel figcaption strong{color:#fff;text-shadow:0 0 10px rgba(168,85,247,.8)}
+  .carousel figcaption span{color:rgba(224,231,255,.8)}
+  .carousel figcaption a{display:inline-block;margin-top:3px;padding:0 10px;border:1px solid rgba(34,211,238,.55);border-radius:999px;
+    color:#67e8f9;text-decoration:none;font-weight:600;background:rgba(34,211,238,.1)}
+}
+@keyframes hudscan{to{background-position:0 calc(100% + 40px),0 0,0 0}}
+@keyframes hudblink{50%{opacity:.2}}
+
+/* มือถือ: กล่องข้อมูลชิดขวา มีเส้นนำสายตาไปยังรูป */
+@media(max-width:631px){
+  .carousel #pinfo{gap:8px}
+  .pi{position:relative;padding:5px 9px 5px 12px;border:1px solid rgba(34,211,238,.45);border-radius:3px;
+    background:linear-gradient(135deg,rgba(10,8,70,.82),rgba(60,12,104,.74));
+    box-shadow:0 0 14px rgba(34,211,238,.25),inset 0 0 10px rgba(168,85,247,.2)}
+  .pi::before{content:"";position:absolute;left:-15px;top:50%;width:14px;height:1px;background:#22d3ee;box-shadow:0 0 4px #22d3ee}
+  .pi::after{content:"";position:absolute;left:-3px;top:-3px;width:9px;height:9px;border:2px solid #22d3ee;border-right:0;border-bottom:0}
+  .pi strong{color:#fff;text-shadow:0 0 8px rgba(168,85,247,.8)}
+  .pi span{color:rgba(224,231,255,.8)}
+  .pi a{color:#67e8f9}
+  .carousel #pinfo{margin-right:2px}
+}
+@media(prefers-reduced-motion:reduce){.hud-ring g,.hud-ring .pulse,.carousel figcaption,.carousel figcaption small::before{animation:none!important}}
 </style>
 </head>
 <body>
@@ -534,6 +598,19 @@ function readPhoto(input) {
 }
 
 const SILHOUETTE = '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="32" r="22"/><path d="M8 100c0-26 19-42 42-42s42 16 42 42z"/></svg>';
+const HUD_RING = '<svg class="hud-ring" viewBox="-100 -100 200 200" aria-hidden="true" focusable="false">'
+  + '<circle class="core" r="58"/>'
+  // วงแหวนนอก: ขีดสเกล + ส่วนโค้งหมุนตามเข็ม/ทวนเข็ม
+  + '<g class="o1"><circle class="r cy ticks" r="93" pathLength="360"/></g>'
+  + '<g class="o2"><circle class="r cy" r="97" stroke-width="2.4" pathLength="360" stroke-dasharray="64 296"/>'
+  +   '<circle class="r mg" r="97" stroke-width="2.4" pathLength="360" stroke-dasharray="24 336" stroke-dashoffset="-150"/></g>'
+  + '<g class="o3"><circle class="r cy" r="88" stroke-width="1" pathLength="360" stroke-dasharray="3 12" opacity=".8"/></g>'
+  // วงแหวนใน
+  + '<g class="i1"><circle class="r mg" r="74" stroke-width="3" pathLength="360" stroke-dasharray="86 274"/>'
+  +   '<circle class="r mg" r="74" stroke-width="3" pathLength="360" stroke-dasharray="30 330" stroke-dashoffset="-180"/></g>'
+  + '<g class="i2"><circle class="r cy" r="67" stroke-width="1.2" pathLength="360" stroke-dasharray="10 5" opacity=".75"/></g>'
+  + '<g class="i3"><circle class="r cy pulse" r="62" stroke-width="2" pathLength="360" stroke-dasharray="40 140"/></g>'
+  + '</svg>';
 let drawnPerson = '';
 
 const fullName = (p) => (p.first + ' ' + p.last).trim();
@@ -549,13 +626,14 @@ const findPeople = (site, ids) => ids.map((id) => site.people.find((p) => p.id =
 function personNode(person) {
   const figure = el('figure', 'person');
   const photo = el('div', 'photo');
+  photo.insertAdjacentHTML('beforeend', HUD_RING);
   if (person && /^(data:image\/(png|jpeg|webp);base64,|https:\/\/)/.test(person.photo)) {
     const img = el('img');
     img.src = person.photo;
     img.alt = fullName(person);
     photo.append(img);
   } else {
-    photo.innerHTML = SILHOUETTE;
+    photo.insertAdjacentHTML('beforeend', SILHOUETTE);
   }
   const caption = el('figcaption');
   caption.append(el('small', '', 'ผู้รับผิดชอบ'), el('strong', '', person ? fullName(person) : 'ยังไม่ได้กำหนด'));
